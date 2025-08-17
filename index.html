@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peering Through the Veil: A Guide to Uncovering Venus's Surface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Venusian Haze -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive "Methodology Explorer" with a fixed sidebar for navigation and a dynamic main content area. This task-oriented structure breaks down the complex scientific workflow into manageable, explorable sections (Data, Modeling, Simulation, Retrieval, Interpretation). This is more intuitive for learning than a linear report, allowing users to non-linearly explore the process and understand the connections between different steps through interactive diagrams and charts. -->
+    <!-- Visualization & Content Choices: 
+    - Overview Flowchart: Goal=Organize. Method=HTML/CSS diagram. Interaction=Click-to-navigate. Justification=Provides a clear mental map of the entire process.
+    - Data Cube Explorer: Goal=Inform. Method=HTML Grid + JS Hover. Interaction=Hover to see corresponding data. Justification=Visually explains the crucial link between radiance and geometry data.
+    - Atmospheric Profile Chart: Goal=Inform/Compare. Method=Chart.js Line Chart. Interaction=Buttons to toggle datasets. Justification=Effectively displays the VIRA atmospheric structure.
+    - Retrieval Process Visualizer: Goal=Explain Change/Process. Method=Chart.js + HTML Slider. Interaction=User adjusts slider to "fit" a curve. Justification=Demystifies the abstract concept of iterative fitting.
+    - Emissivity Comparator: Goal=Compare/Interpret. Method=Chart.js Line Chart. Interaction=Buttons to overlay reference spectra. Justification=Directly connects the final data product to its geological meaning.
+    - Library=Chart.js for all charts. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDF6E3; /* Warm Neutral Base */
+            color: #586E75; /* Muted Text */
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active, .nav-link:hover {
+            background-color: #EEE8D5; /* Lighter Neutral */
+            color: #D35400; /* Accent Color */
+            transform: translateX(4px);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+        }
+        .flowchart-step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .flowchart-step:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .interactive-pixel {
+            transition: background-color 0.1s ease;
+        }
+        .interactive-pixel:hover {
+            background-color: #D35400 !important;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <aside class="w-full md:w-64 bg-[#F5EFE0] p-6 border-r border-[#EEE8D5] flex-shrink-0">
+            <h1 class="text-2xl font-bold text-[#CB4B16] mb-2">Venus Surface Analysis</h1>
+            <p class="text-sm text-[#839496] mb-8">An Interactive Workflow</p>
+            <nav id="navigation" class="space-y-2">
+                <a href="#overview" class="nav-link block p-3 rounded-lg font-medium">Overview</a>
+                <a href="#data" class="nav-link block p-3 rounded-lg font-medium">1. Data Acquisition</a>
+                <a href="#model" class="nav-link block p-3 rounded-lg font-medium">2. Atmospheric Modeling</a>
+                <a href="#simulation" class="nav-link block p-3 rounded-lg font-medium">3. Radiative Transfer</a>
+                <a href="#retrieval" class="nav-link block p-3 rounded-lg font-medium">4. Surface Retrieval</a>
+                <a href="#interpretation" class="nav-link block p-3 rounded-lg font-medium">5. Interpretation</a>
+                <a href="#challenges" class="nav-link block p-3 rounded-lg font-medium">Challenges & Uncertainty</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            <div id="content-container">
+                
+                <section id="overview" class="content-section">
+                    <h2 class="text-4xl font-bold text-[#D35400] mb-4">Peering Through the Veil</h2>
+                    <p class="text-lg text-[#586E75] mb-8 max-w-4xl">Deriving the surface composition of Venus from orbit is a monumental challenge. A thick, global cloud deck obscures the surface, forcing scientists to rely on faint thermal emissions escaping through narrow spectral "windows." This interactive guide walks through the complex, multi-stage process of transforming raw satellite data into meaningful geological insights, a journey from photons to petrology.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flowchart-step bg-white p-6 rounded-xl shadow-md border border-gray-200" data-target="data">
+                            <h3 class="text-xl font-bold text-[#268BD2] mb-2">1. Data Acquisition</h3>
+                            <p>Extract calibrated radiance and geometry data from VIRTIS instrument archives.</p>
+                        </div>
+                        <div class="text-center text-2xl font-bold text-[#859900]">↓</div>
+                        <div class="flowchart-step bg-white p-6 rounded-xl shadow-md border border-gray-200" data-target="model">
+                            <h3 class="text-xl font-bold text-[#2AA198] mb-2">2. Atmospheric Modeling</h3>
+                            <p>Construct a high-fidelity model of Venus's atmosphere using VIRA, HITEMP, and cloud data.</p>
+                        </div>
+                        <div class="text-center text-2xl font-bold text-[#859900]">↓</div>
+                        <div class="flowchart-step bg-white p-6 rounded-xl shadow-md border border-gray-200" data-target="simulation">
+                            <h3 class="text-xl font-bold text-[#6C71C4] mb-2">3. Radiative Transfer Simulation</h3>
+                            <p>Use the ARTS model to simulate the atmospheric contribution to the observed signal.</p>
+                        </div>
+                        <div class="text-center text-2xl font-bold text-[#859900]">↓</div>
+                        <div class="flowchart-step bg-white p-6 rounded-xl shadow-md border border-gray-200" data-target="retrieval">
+                            <h3 class="text-xl font-bold text-[#D33682] mb-2">4. Surface Signal Retrieval</h3>
+                            <p>Perform an iterative atmospheric correction to isolate the faint surface radiance.</p>
+                        </div>
+                        <div class="text-center text-2xl font-bold text-[#859900]">↓</div>
+                        <div class="flowchart-step bg-white p-6 rounded-xl shadow-md border border-gray-200" data-target="interpretation">
+                            <h3 class="text-xl font-bold text-[#DC322F] mb-2">5. Geological Interpretation</h3>
+                            <p>Convert surface radiance to emissivity and compare with lab data to infer composition.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="data" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#268BD2] mb-4">1. Data Acquisition: Decoding the Cubes</h2>
+                    <p class="text-lg mb-6 max-w-4xl">The journey begins with data from the VIRTIS-M-IR instrument, archived in the PDS3 format. For each observation, two critical files exist: a calibrated data cube (`.cal`) containing the measured spectral radiance, and a geometry cube (`.geo`) providing the exact viewing conditions for every single pixel. The key is that these cubes are perfectly aligned.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Interactive Data Cube Explorer</h3>
+                        <p class="text-center mb-6">Hover over a pixel in the Radiance Cube (`.cal`) to see its corresponding geometric data (`.geo`). This one-to-one mapping is the foundation for the entire analysis.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h4 class="font-bold text-center mb-2">Radiance Cube (`.cal`)</h4>
+                                <div id="radiance-cube" class="grid grid-cols-8 gap-1 p-2 bg-gray-100 rounded-lg mx-auto w-64 h-64"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-center mb-2">Geometry Data for Selected Pixel</h4>
+                                <div id="geometry-data" class="bg-gray-100 p-4 rounded-lg h-64 flex flex-col justify-center text-lg space-y-2">
+                                    <p><strong>Latitude:</strong> <span id="geo-lat">-</span></p>
+                                    <p><strong>Longitude:</strong> <span id="geo-lon">-</span></p>
+                                    <p><strong>Emission Angle:</strong> <span id="geo-ema">-</span></p>
+                                    <p><strong>Solar Incidence:</strong> <span id="geo-inc">-</span></p>
+                                    <p><strong>Altitude:</strong> <span id="geo-alt">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="model" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#2AA198] mb-4">2. Atmospheric Modeling: Building Venus in Silico</h2>
+                    <p class="text-lg mb-6 max-w-4xl">To remove the atmospheric signal, we must first build a precise model of it. This "state vector" is a composite of multiple datasets, defining the thermal structure, gaseous composition, and cloud properties of Venus's atmosphere from the surface to space.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Venus International Reference Atmosphere (VIRA)</h3>
+                        <p class="text-center mb-6">This chart shows the fundamental temperature and pressure profiles from the VIRA model, which forms the backbone of our simulation. The extreme conditions of the lower atmosphere are immediately apparent.</p>
+                        <div class="chart-container">
+                            <canvas id="viraChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#2AA198] mb-2">High-Temperature Spectroscopy</h3>
+                            <p>Venus's hot lower atmosphere requires special spectroscopic data. The **HITEMP** database, which contains millions more spectral lines for gases like CO₂ than standard databases, is mandatory for accurately modeling the opacity in the near-infrared windows.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#2AA198] mb-2">The Sulfuric Acid Clouds</h3>
+                            <p>The global cloud deck, composed of sulfuric acid droplets, is the biggest source of opacity and uncertainty. The model must include a detailed parameterization of these clouds, often based on a multi-modal particle size distribution, to correctly simulate scattering.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="simulation" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#6C71C4] mb-4">3. Radiative Transfer: Simulating the Signal</h2>
+                    <p class="text-lg mb-6 max-w-4xl">With the atmospheric model built, we use the Atmospheric Radiative Transfer Simulator (ARTS) to calculate the light that the atmosphere itself would emit and scatter towards the spacecraft. This "forward model" solves the fundamental Radiative Transfer Equation, accounting for every absorption and scattering event along the instrument's line of sight.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-4 text-center">The Radiative Transfer Process</h3>
+                        <p class="text-center mb-6">The goal is to simulate the **Atmospheric Path Radiance**. This is the light generated *only* by the atmosphere, assuming a cold, non-emitting surface. This simulation provides the atmospheric "contamination" that we need to remove from the VIRTIS observation.</p>
+                        <div class="relative h-80 bg-gray-800 text-white rounded-lg p-4 flex flex-col justify-between overflow-hidden">
+                            <div class="text-center">
+                                <span class="text-xl font-bold">VIRTIS Sensor (Space)</span>
+                                <div class="text-4xl mt-2">🛰️</div>
+                            </div>
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center">
+                                <div class="bg-gray-400/30 backdrop-blur-sm p-4 rounded-lg">
+                                    <h4 class="font-bold text-lg">Atmosphere & Clouds</h4>
+                                    <p class="text-sm">Gases absorb and re-emit light. Clouds scatter light in all directions.</p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl mb-2">⛰️</div>
+                                <span class="text-xl font-bold">Venus Surface (Modeled as cold & dark)</span>
+                            </div>
+                            <div id="photon-animation" class="absolute top-0 left-1/4 w-1 h-full bg-yellow-300/50 opacity-0"></div>
+                        </div>
+                        <button id="run-simulation-btn" class="mt-4 w-full bg-[#6C71C4] text-white font-bold py-3 px-4 rounded-lg hover:bg-opacity-90 transition">Run Simplified Simulation</button>
+                    </div>
+                </section>
+
+                <section id="retrieval" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#D33682] mb-4">4. Surface Signal Retrieval: The Great Subtraction</h2>
+                    <p class="text-lg mb-6 max-w-4xl">This is the most critical and complex step. We can't just subtract a single atmospheric model because the clouds are variable. Instead, an iterative fitting process is used. We adjust the model until it matches the observation in a spectral region sensitive to clouds, and *then* we perform the correction to isolate the surface signal.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Step 1: Fit for Cloud Opacity</h3>
+                        <p class="text-center mb-4">Use the slider to adjust the cloud opacity in the model. The goal is to match the simulated spectrum (blue line) to the "observed" VIRTIS data (orange line) in the cloud-sensitive band on the right. Notice how the rest of the spectrum changes as you adjust the clouds.</p>
+                        <div class="chart-container mb-4">
+                            <canvas id="fittingChart"></canvas>
+                        </div>
+                        <input id="opacity-slider" type="range" min="0.5" max="1.5" step="0.01" value="1" class="w-full">
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 mt-6">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Step 2: Isolate Surface Radiance & Derive Emissivity</h3>
+                        <p class="text-center mb-4">Once the clouds are fit, the model provides an accurate atmospheric path radiance ($L_{atm}$) and transmittance ($\tau_{atm}$). We use these to solve for the surface-emitted radiance, then divide by the expected blackbody radiation (calculated from surface temperature via topography) to get the final, intrinsic property: **emissivity**.</p>
+                        <div class="text-center bg-gray-100 p-4 rounded-lg font-mono text-sm md:text-base overflow-x-auto">
+                            <p class="mb-2">$L_{surf\_emitted} = (L_{VIRTIS} - L_{atm}) / \tau_{atm}$</p>
+                            <p>$\epsilon(\lambda) = L_{surf\_emitted} / B(\lambda, T_{surface})$</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="interpretation" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#DC322F] mb-4">5. Geological Interpretation: From Spectra to Stone</h2>
+                    <p class="text-lg mb-6 max-w-4xl">The final retrieved emissivity spectrum holds clues to the surface composition. Different rock types have unique spectral fingerprints in the near-infrared. By comparing our VIRTIS-derived spectrum to a library of laboratory measurements of Venus-analog minerals heated to surface conditions, we can infer the geology of the observed region.</p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Compare Retrieved Emissivity with Lab Data</h3>
+                        <p class="text-center mb-4">The chart below shows a hypothetical emissivity spectrum retrieved from VIRTIS data. Use the buttons to overlay laboratory spectra for different rock types. Which one is the best match? This comparison allows us to map potential areas of recent volcanism (basalt) or ancient continental crust (felsic rocks).</p>
+                        <div class="chart-container mb-4">
+                            <canvas id="compositionChart"></canvas>
+                        </div>
+                        <div id="composition-buttons" class="flex flex-wrap justify-center gap-2">
+                            <button class="comp-btn bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg" data-rock="basalt">Show Basalt Spectrum</button>
+                            <button class="comp-btn bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg" data-rock="felsic">Show Felsic Spectrum</button>
+                            <button class="comp-btn bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg" data-rock="reset">Reset</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="challenges" class="content-section">
+                    <h2 class="text-3xl font-bold text-[#B58900] mb-4">Challenges & The Primacy of Uncertainty</h2>
+                    <p class="text-lg mb-6 max-w-4xl">This entire process is fraught with potential errors. A scientifically valid result is not just an emissivity map, but an emissivity map accompanied by a corresponding map of its uncertainty. Understanding the sources of error is key to interpreting the final results with appropriate confidence.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#B58900] mb-2">Atmospheric Variability</h3>
+                            <p>The cloud deck is the largest source of error. Unmodeled changes in cloud altitude, particle size, or acid concentration can masquerade as surface features.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#B58900] mb-2">Surface Temperature</h3>
+                            <p>Emissivity calculations are highly sensitive to surface temperature. Small errors in the Magellan topography data used to estimate temperature can lead to large errors in emissivity.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#B58900] mb-2">Instrumental Noise</h3>
+                            <p>The surface signal is incredibly faint. Random noise and systematic artifacts like stray light from Venus's bright dayside can contaminate the measurement and must be carefully removed.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-[#B58900] mb-2">Spectroscopic Inaccuracies</h3>
+                            <p>Even the best lab data (HITEMP) may not perfectly capture how gases absorb light under the extreme pressures and temperatures deep in Venus's atmosphere.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const navigationLinks = document.querySelectorAll('.nav-link');
+    const contentSections = document.querySelectorAll('.content-section');
+    const flowchartSteps = document.querySelectorAll('.flowchart-step');
+
+    function updateContent(hash) {
+        hash = hash || window.location.hash || '#overview';
+
+        navigationLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === hash);
+        });
+
+        contentSections.forEach(section => {
+            section.classList.toggle('active', '#' + section.id === hash);
+        });
+        
+        window.scrollTo(0, 0);
+    }
+
+    navigationLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            window.location.hash = targetId;
+        });
+    });
+    
+    flowchartSteps.forEach(step => {
+        step.addEventListener('click', function() {
+            const targetId = `#${this.dataset.target}`;
+            window.location.hash = targetId;
+        });
+    });
+
+    window.addEventListener('hashchange', () => updateContent(window.location.hash));
+    
+    updateContent();
+
+    let viraChartInstance, fittingChartInstance, compositionChartInstance;
+
+    function renderViraChart() {
+        if (viraChartInstance) viraChartInstance.destroy();
+        const ctx = document.getElementById('viraChart').getContext('2d');
+        viraChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                datasets: [{
+                    label: 'Temperature (K)',
+                    data: [735, 680, 620, 550, 460, 380, 300, 250, 210, 180, 175],
+                    borderColor: '#D35400',
+                    backgroundColor: '#D3540020',
+                    yAxisID: 'y',
+                    tension: 0.1
+                }, {
+                    label: 'Pressure (bar)',
+                    data: [92, 50, 20, 7, 2, 0.5, 0.1, 0.02, 0.001, 0.0001, 0.00001],
+                    borderColor: '#268BD2',
+                    backgroundColor: '#268BD220',
+                    yAxisID: 'y1',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { title: { display: true, text: 'Altitude (km)' } },
+                    y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Temperature (K)' } },
+                    y1: { type: 'logarithmic', display: true, position: 'right', title: { display: true, text: 'Pressure (bar)' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+    }
+
+    const observedData = [1.0, 1.1, 1.2, 1.3, 1.5, 1.8, 2.5, 3.0, 2.0, 1.2];
+    const modelAtmosphere = [0.2, 0.25, 0.3, 0.4, 0.6, 0.9, 1.5, 2.0, 1.2, 0.5];
+    const modelSurface = [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.7, 0.6];
+    
+    function calculateModel(opacity) {
+        return modelAtmosphere.map((atm, i) => atm * opacity + modelSurface[i]);
+    }
+
+    function renderFittingChart(opacity = 1) {
+        if (fittingChartInstance) fittingChartInstance.destroy();
+        const ctx = document.getElementById('fittingChart').getContext('2d');
+        const modelData = calculateModel(opacity);
+        fittingChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1.70', '1.72', '1.74', '1.76', '1.78', '2.20', '2.25', '2.30', '2.35', '2.40'],
+                datasets: [{
+                    label: 'VIRTIS "Observation"',
+                    data: observedData,
+                    borderColor: '#D35400',
+                    borderWidth: 3,
+                    pointRadius: 0,
+                }, {
+                    label: 'ARTS Model',
+                    data: modelData,
+                    borderColor: '#268BD2',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Wavelength (μm)' } },
+                    y: { title: { display: true, text: 'Radiance (Arbitrary Units)' } }
+                },
+                plugins: {
+                    legend: { position: 'top' },
+                    annotation: {
+                        annotations: {
+                            box1: {
+                                type: 'box',
+                                xMin: 5.5, xMax: 8.5,
+                                backgroundColor: 'rgba(42, 161, 152, 0.1)',
+                                borderColor: 'rgba(42, 161, 152, 0.5)',
+                                borderWidth: 1,
+                                label: {
+                                    content: "Cloud-sensitive band",
+                                    enabled: true,
+                                    position: "start"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    const opacitySlider = document.getElementById('opacity-slider');
+    if (opacitySlider) {
+        opacitySlider.addEventListener('input', (e) => {
+            fittingChartInstance.data.datasets[1].data = calculateModel(e.target.value);
+            fittingChartInstance.update();
+        });
+    }
+
+    const retrievedEmissivity = {
+        labels: [1.02, 1.10, 1.18],
+        data: [0.85, 0.82, 0.80]
+    };
+    const labData = {
+        basalt: [0.88, 0.86, 0.85],
+        felsic: [0.75, 0.72, 0.70]
+    };
+
+    function renderCompositionChart() {
+        if (compositionChartInstance) compositionChartInstance.destroy();
+        const ctx = document.getElementById('compositionChart').getContext('2d');
+        compositionChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: retrievedEmissivity.labels,
+                datasets: [{
+                    label: 'Retrieved Emissivity',
+                    data: retrievedEmissivity.data,
+                    borderColor: '#DC322F',
+                    backgroundColor: '#DC322F20',
+                    borderWidth: 3,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Wavelength (μm)' } },
+                    y: { title: { display: true, text: 'Emissivity' }, min: 0.6, max: 1.0 }
+                },
+                plugins: { legend: { position: 'top' } }
+            }
+        });
+    }
+
+    document.querySelectorAll('.comp-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const rockType = button.dataset.rock;
+            
+            while (compositionChartInstance.data.datasets.length > 1) {
+                compositionChartInstance.data.datasets.pop();
+            }
+
+            if (rockType !== 'reset') {
+                compositionChartInstance.data.datasets.push({
+                    label: `${rockType.charAt(0).toUpperCase() + rockType.slice(1)} (Lab)`,
+                    data: labData[rockType],
+                    borderColor: rockType === 'basalt' ? '#586E75' : '#6C71C4',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointStyle: 'rect',
+                    radius: 5,
+                });
+            }
+            compositionChartInstance.update();
+        });
+    });
+
+    const radianceCube = document.getElementById('radiance-cube');
+    if (radianceCube) {
+        for (let i = 0; i < 64; i++) {
+            const pixel = document.createElement('div');
+            pixel.classList.add('interactive-pixel', 'w-full', 'h-full', 'rounded');
+            const intensity = Math.random() * 0.5 + 0.5;
+            pixel.style.backgroundColor = `rgba(203, 75, 22, ${intensity})`;
+            pixel.dataset.lat = (Math.random() * 30 - 75).toFixed(2);
+            pixel.dataset.lon = (Math.random() * 360).toFixed(2);
+            pixel.dataset.ema = (Math.random() * 40 + 10).toFixed(2);
+            pixel.dataset.inc = (Math.random() * 30 + 100).toFixed(2);
+            pixel.dataset.alt = (66000 + Math.random() * 1000).toFixed(0);
+            radianceCube.appendChild(pixel);
+        }
+
+        radianceCube.addEventListener('mouseover', (e) => {
+            if (e.target.classList.contains('interactive-pixel')) {
+                document.getElementById('geo-lat').textContent = `${e.target.dataset.lat}°`;
+                document.getElementById('geo-lon').textContent = `${e.target.dataset.lon}°`;
+                document.getElementById('geo-ema').textContent = `${e.target.dataset.ema}°`;
+                document.getElementById('geo-inc').textContent = `${e.target.dataset.inc}°`;
+                document.getElementById('geo-alt').textContent = `${e.target.dataset.alt} km`;
+            }
+        });
+    }
+    
+    const runSimBtn = document.getElementById('run-simulation-btn');
+    const photon = document.getElementById('photon-animation');
+    if(runSimBtn && photon) {
+        runSimBtn.addEventListener('click', () => {
+            photon.style.transition = 'none';
+            photon.style.opacity = '0';
+            photon.style.transform = 'translateY(100%)';
+            
+            setTimeout(() => {
+                photon.style.transition = 'transform 2s ease-in-out, opacity 2s ease-in-out';
+                photon.style.opacity = '1';
+                photon.style.transform = 'translateY(-100%)';
+            }, 100);
+        });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const chartId = entry.target.id;
+                if (chartId === 'viraChart' && !viraChartInstance) renderViraChart();
+                if (chartId === 'fittingChart' && !fittingChartInstance) renderFittingChart();
+                if (chartId === 'compositionChart' && !compositionChartInstance) renderCompositionChart();
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('canvas').forEach(canvas => {
+        observer.observe(canvas);
+    });
+});
+</script>
+</body>
+</html>
